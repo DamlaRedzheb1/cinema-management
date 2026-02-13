@@ -2,9 +2,9 @@ package Dao;
 
 import Model.Movie;
 
-import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.SQLException;
+import java.sql.*;
+import java.util.ArrayList;
+import java.util.List;
 
 public class MovieRepositoryImpl implements MovieRepository {
 
@@ -27,6 +27,29 @@ public class MovieRepositoryImpl implements MovieRepository {
         stmt.setString(5, movie.getStatus());
 
         stmt.executeUpdate();
+    }
+
+    @Override
+    public List<Movie> findAllByGenre(String genre) throws SQLException {
+        String sql = "SELECT * FROM movie WHERE genre = ?";
+
+        Statement stmt = connection.createStatement();
+
+        ResultSet rs = stmt.executeQuery(sql);
+
+        List<Movie> movies = new ArrayList<>();
+
+        while(rs.next()) {
+            Movie movie = new Movie(
+                    rs.getInt("movie_id"),
+                    rs.getString("movie_title"),
+                    rs.getInt("duration_in_minutes"),
+                    rs.getString("genre"),
+                    rs.getString("status"));
+
+            movies.add(movie);
+        }
+        return movies;
     }
 
     @Override
